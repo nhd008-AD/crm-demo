@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM Demo — Quản lý khách hàng đơn giản</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__inner">
+      <div class="header__brand">
+        <h1 class="header__logo">CRM Demo</h1>
+        <p class="header__tagline">Quản lý khách hàng đơn giản, trực quan — phù hợp cho spa, salon, tư vấn viên, freelancer</p>
+      </div>
+      <button class="btn btn--gold" id="btnAddCustomer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Thêm khách hàng mới
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+
+      <!-- Dashboard Stats -->
+      <section class="dashboard" id="dashboard">
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="stat-card__content">
+            <span class="stat-card__label">Tổng số khách hàng</span>
+            <span class="stat-card__value" id="statTotal">0</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </div>
+          <div class="stat-card__content">
+            <span class="stat-card__label">Khách mới tuần này</span>
+            <span class="stat-card__value" id="statNewWeek">0</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--gold">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div class="stat-card__content">
+            <span class="stat-card__label">Tỷ lệ chốt đơn</span>
+            <span class="stat-card__value" id="statCloseRate">0%</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon stat-card__icon--purple">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="stat-card__content">
+            <span class="stat-card__label">Doanh thu tháng này</span>
+            <span class="stat-card__value" id="statRevenue">0 ₫</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kanban Board -->
+      <section class="kanban-section">
+        <h2 class="section-title">Bảng quản lý khách hàng</h2>
+        <div class="kanban-board" id="kanbanBoard"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Đây là bản demo minh họa. Liên hệ để được tư vấn CRM riêng phù hợp với mô hình kinh doanh của bạn.</p>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detailModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="modalTitle">
+      <button class="modal__close" id="closeDetailModal" aria-label="Đóng">&times;</button>
+      <h3 class="modal__title" id="modalTitle"></h3>
+      <div class="modal__body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Add Customer Modal -->
+  <div class="modal-overlay" id="addModal" aria-hidden="true">
+    <div class="modal modal--form" role="dialog" aria-labelledby="addModalTitle">
+      <button class="modal__close" id="closeAddModal" aria-label="Đóng">&times;</button>
+      <h3 class="modal__title" id="addModalTitle">Thêm khách hàng mới</h3>
+      <form class="add-form" id="addForm">
+        <div class="form-group">
+          <label for="addName">Tên khách hàng <span class="required">*</span></label>
+          <input type="text" id="addName" required placeholder="VD: Chị Lan Anh">
+        </div>
+        <div class="form-group">
+          <label for="addPhone">Số điện thoại <span class="required">*</span></label>
+          <input type="tel" id="addPhone" required placeholder="VD: 0901234567">
+        </div>
+        <div class="form-group">
+          <label for="addEmail">Email</label>
+          <input type="email" id="addEmail" placeholder="VD: lananh@email.com">
+        </div>
+        <div class="form-group">
+          <label for="addSource">Nguồn khách hàng</label>
+          <select id="addSource">
+            <option value="Facebook">Facebook</option>
+            <option value="Zalo">Zalo</option>
+            <option value="Fiverr">Fiverr</option>
+            <option value="Website">Website</option>
+            <option value="Giới thiệu">Giới thiệu</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="addNote">Ghi chú</label>
+          <textarea id="addNote" rows="3" placeholder="Dịch vụ quan tâm, ngân sách..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn--ghost" id="cancelAdd">Hủy</button>
+          <button type="submit" class="btn btn--gold">Thêm khách hàng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
